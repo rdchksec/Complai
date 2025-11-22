@@ -1,33 +1,38 @@
-import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
+import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { CDPReactProvider } from "@coinbase/cdp-react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Login from "./pages/Login";
-import CountrySelect from "./pages/CountrySelect";
-import Dashboard from "./pages/Dashboard";
-import Wallet from "./pages/Wallet";
-import NotFound from "./pages/NotFound";
+import { WagmiProvider } from "wagmi";
+import { CONFIG } from "./config";
+import { Router } from "./Router";
+import { config } from "./wagmi";
 
 const queryClient = new QueryClient();
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Login />} />
-          <Route path="/country-select" element={<CountrySelect />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/wallet" element={<Wallet />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
+	<WagmiProvider config={config}>
+		<QueryClientProvider client={queryClient}>
+			<CDPReactProvider
+				config={{
+					appName: CONFIG.appName,
+					projectId: CONFIG.cdpProjectId,
+					ethereum: {
+						createOnLogin: "eoa", // or "smart" for smart accounts
+					},
+					solana: {
+						createOnLogin: true,
+					},
+				}}
+			>
+				<TooltipProvider>
+					<Toaster />
+					<Sonner />
+					<Router />
+				</TooltipProvider>
+			</CDPReactProvider>
+		</QueryClientProvider>
+	</WagmiProvider>
 );
 
 export default App;
