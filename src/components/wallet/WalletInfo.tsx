@@ -1,25 +1,24 @@
 import { Button } from "@/components/ui/button";
 import { ADDRESSES } from "@/config";
 import { useToast } from "@/hooks/use-toast";
-import { useEvmAddress } from "@coinbase/cdp-hooks";
 import { Copy } from "lucide-react";
 import { erc20Abi, formatUnits } from "viem";
-import { useBalance, useReadContract } from "wagmi";
+import { useBalance, useConnection, useReadContract } from "wagmi";
 
 const WalletInfo = () => {
 	const { toast } = useToast();
 	// Mock wallet data for MVP
-	const { evmAddress } = useEvmAddress();
-	const { data: ethBalance } = useBalance();
+	const { address } = useConnection();
+	const { data: ethBalance } = useBalance({ address });
 	const { data: usdcBalance } = useReadContract({
 		address: ADDRESSES.USDC,
 		abi: erc20Abi,
 		functionName: "balanceOf",
-		args: [evmAddress],
+		args: [address],
 	});
 
 	const copyAddress = () => {
-		navigator.clipboard.writeText(evmAddress);
+		navigator.clipboard.writeText(address);
 		toast({
 			title: "Copied",
 			description: "Wallet address copied to clipboard",
@@ -31,22 +30,22 @@ const WalletInfo = () => {
 			<div className="space-y-2">
 				<p className="text-sm font-medium">Wallet Address</p>
 				<div className="flex gap-2">
-					<div className="flex-1 p-3 bg-muted rounded-md text-sm font-mono truncate">
-						{evmAddress}
+					<div className="flex-1 p-3 font-mono text-sm truncate rounded-md bg-muted">
+						{address}
 					</div>
 					<Button variant="outline" size="icon" onClick={copyAddress}>
-						<Copy className="h-4 w-4" />
+						<Copy className="w-4 h-4" />
 					</Button>
 				</div>
 			</div>
 
-			<div className="space-y-3 pt-4 border-t">
+			<div className="pt-4 space-y-3 border-t">
 				<div className="flex items-center justify-between">
 					<span className="text-sm font-medium">Balances</span>
 				</div>
 
 				<div className="space-y-2">
-					<div className="flex justify-between items-center p-3 bg-muted rounded-lg">
+					<div className="flex items-center justify-between p-3 rounded-lg bg-muted">
 						<div className="flex items-center gap-2">
 							<span className="text-lg">Ⓔ</span>
 							<span className="font-medium">ETH</span>
@@ -56,7 +55,7 @@ const WalletInfo = () => {
 						</span>
 					</div>
 
-					<div className="flex justify-between items-center p-3 bg-muted rounded-lg">
+					<div className="flex items-center justify-between p-3 rounded-lg bg-muted">
 						<div className="flex items-center gap-2">
 							<span className="text-lg">💵</span>
 							<span className="font-medium">USDC</span>

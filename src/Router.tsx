@@ -1,5 +1,6 @@
-import { useIsSignedIn } from "@coinbase/cdp-hooks";
+import { useIsInitialized, useIsSignedIn } from "@coinbase/cdp-hooks";
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { Spinner } from "./components/ui/spinner";
 import { useCountrySelection } from "./hooks/use-country-selection";
 import CountrySelect from "./pages/CountrySelect";
 import Dashboard from "./pages/Dashboard";
@@ -8,6 +9,7 @@ import NotFound from "./pages/NotFound";
 import Wallet from "./pages/Wallet";
 
 export const Router = () => {
+	const { isInitialized } = useIsInitialized();
 	const { isSignedIn } = useIsSignedIn();
 	const [country] = useCountrySelection();
 
@@ -28,6 +30,14 @@ export const Router = () => {
 
 		return element;
 	};
+
+	if (!isInitialized) {
+		return (
+			<div className="flex items-center justify-center w-full h-screen">
+				<Spinner className="size-20 text-primary" />
+			</div>
+		);
+	}
 
 	return (
 		<BrowserRouter>

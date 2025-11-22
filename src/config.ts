@@ -1,6 +1,8 @@
 export const CONFIG = {
 	appName: "Complai",
 	cdpProjectId: import.meta.env.VITE_CDP_PROJECT_ID,
+	openaiApiKey: import.meta.env.VITE_OPENAI_API_KEY,
+	openaiAssistantId: import.meta.env.VITE_OPENAI_ASSISTANT_ID,
 } as const;
 
 export const ADDRESSES = {
