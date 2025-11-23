@@ -1,23 +1,32 @@
 import { Button } from "@/components/ui/button";
-import { ADDRESSES } from "@/config";
+import { ADDRESSES, TOKENS } from "@/config";
 import { useToast } from "@/hooks/use-toast";
 import { Copy } from "lucide-react";
 import { erc20Abi, formatUnits } from "viem";
-import { useBalance, useConnection, useReadContract } from "wagmi";
+import { useBalance, useConnection, useReadContracts } from "wagmi";
 
 const WalletInfo = () => {
 	const { toast } = useToast();
-	// Mock wallet data for MVP
 	const { address } = useConnection();
 	const { data: ethBalance } = useBalance({ address });
-	const { data: usdcBalance } = useReadContract({
-		address: ADDRESSES.USDC,
-		abi: erc20Abi,
-		functionName: "balanceOf",
-		args: [address],
-	});
+	const {
+		data: [usdcBalance, wethBalance] = [] as bigint[],
+	} = // @ts-ignore
+		useReadContracts({
+			contracts: ["USDC", "WETH"].map((token) => ({
+				address: ADDRESSES[token],
+				abi: erc20Abi,
+				functionName: "balanceOf",
+				args: [address],
+			})),
+			query: {
+				enabled: !!address,
+				select: (data) => data.map((d) => (d?.result as bigint) ?? 0n),
+			},
+		});
 
 	const copyAddress = () => {
+		if (!address) return;
 		navigator.clipboard.writeText(address);
 		toast({
 			title: "Copied",
@@ -61,7 +70,17 @@ const WalletInfo = () => {
 							<span className="font-medium">USDC</span>
 						</div>
 						<span className="font-bold">
-							${formatUnits(usdcBalance ?? 0n, 6)}
+							{formatUnits(usdcBalance ?? 0n, TOKENS.USDC.decimals)}
+						</span>
+					</div>
+
+					<div className="flex items-center justify-between p-3 rounded-lg bg-muted">
+						<div className="flex items-center gap-2">
+							<span className="text-lg">💵</span>
+							<span className="font-medium">WETH</span>
+						</div>
+						<span className="font-bold">
+							{formatUnits(wethBalance ?? 0n, TOKENS.WETH.decimals)}
 						</span>
 					</div>
 				</div>
