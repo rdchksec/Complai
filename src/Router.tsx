@@ -6,6 +6,7 @@ import CountrySelect from "./pages/CountrySelect";
 import Dashboard from "./pages/Dashboard";
 import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
+import Portfolio from "./pages/Portfolio";
 import Wallet from "./pages/Wallet";
 
 export const Router = () => {
@@ -68,6 +69,10 @@ export const Router = () => {
 				<Route
 					path="/dashboard"
 					element={<ProtectedRoute element={<Dashboard />} />}
+				/>
+				<Route
+					path="/portfolio"
+					element={<ProtectedRoute element={<Portfolio />} />}
 				/>
 				<Route
 					path="/wallet"
