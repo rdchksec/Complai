@@ -39,12 +39,15 @@ const DepositModal = ({
 	strategy,
 	taxRate,
 }: DepositModalProps) => {
-	const { deposit, balance } = useAaveDepositUsdc({ token: strategy.asset });
 	const [amount, setAmount] = useState("");
 	const [insured, setInsured] = useState(false);
 	const [showDocsAlert, setShowDocsAlert] = useState(false);
 	const { toast } = useToast();
 	const navigate = useNavigate();
+	const { deposit, balance } = useAaveDepositUsdc({
+		token: strategy.asset,
+		insured,
+	});
 
 	const handleInitialOpen = () => {
 		setShowDocsAlert(true);
